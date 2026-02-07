@@ -1,0 +1,21 @@
+.panel {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    border-radius: 16px;
+    color: #cfffff;
+    height: fit-content;
+}
+
+.panel h3 {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    color: #7df9ff;
+}
+
+.panel ul {
+    list-style: none;
+    padding: 0;
+    font-size: 0.85rem;
+}

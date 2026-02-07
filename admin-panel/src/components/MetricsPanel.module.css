@@ -1,0 +1,23 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.card {
+    background: linear-gradient(180deg, #050514, #020208);
+    border: 1px solid rgba(0, 240, 255, 0.15);
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+}
+
+.label {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.value {
+    font-size: 22px;
+    color: #00f0ff;
+}

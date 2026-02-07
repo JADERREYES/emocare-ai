@@ -1,0 +1,43 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.core {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    animation: pulse 6s ease-in-out infinite;
+}
+
+.stable {
+    background: radial-gradient(circle, #00ffd5, #0066ff);
+}
+
+.attention {
+    background: radial-gradient(circle, #ffd000, #ff6a00);
+    animation-duration: 3s;
+}
+
+.intervention {
+    background: radial-gradient(circle, #ff4d4d, #8b0000);
+    animation-duration: 1.8s;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+.label {
+    margin-top: 12px;
+    color: #9ff;
+}

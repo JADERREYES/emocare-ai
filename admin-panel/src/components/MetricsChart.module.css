@@ -1,0 +1,19 @@
+/* src/components/MetricsChart.module.css */
+.panel {
+    background: linear-gradient(180deg, #050514, #020208);
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.12);
+    color: #eafcff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.panel h3 {
+    margin: 0 0 8px 0;
+    font-weight: 700;
+}
+
+.chartWrap {
+    width: 100%;
+    min-height: 220px;
+}

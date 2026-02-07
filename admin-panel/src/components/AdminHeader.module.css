@@ -1,0 +1,40 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: linear-gradient(180deg, #05050f, #020208);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+    color: #eafcff;
+}
+
+.left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.logo {
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #00f0ff;
+}
+
+.mode {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+}
+
+.statusDot {
+    width: 8px;
+    height: 8px;
+    background: #00ff9c;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00ff9c;
+}
