@@ -1,0 +1,209 @@
+﻿import React, { useState, useEffect } from "react";
+import Sidebar from "./components/Sidebar.jsx";
+import Header from "./components/Header.jsx";
+import Nucleus from "./components/Nucleus.jsx";
+import LoadingSpinner from "./components/LoadingSpinner.jsx";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';  // ¡ESTA LÍNEA DEBE ESTAR!
+import "./App.css";
+
+function App() {
+  const [emotion, setEmotion] = useState("calm");
+  const [metrics, setMetrics] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setMetrics({
+        users: 1247,
+        online: 42,
+        crisis: 3,
+        revenue: 24500,
+        useEffect(() => {
+        const fetchDashboardData = async () => {
+          try {
+            // 1. Hacer login para obtener token
+            const loginResponse = await axios.post('http://localhost:3001/api/auth/login', {
+              email: 'admin@emocare.com',
+              password: 'admin123'
+            });
+
+            const token = loginResponse.data.token;
+            localStorage.setItem('authToken', token);
+
+            // 2. Obtener datos del dashboard
+            const dashboardResponse = await axios.get('http://localhost:3001/api/admin/dashboard', {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+
+            const data = dashboardResponse.data;
+            setMetrics({
+              users: data.totalUsers,
+              online: data.activeUsers,
+              crisis: data.crisisAlerts,
+              revenue: data.monthlyRevenue,
+              responseTime: data.avgResponseTime,
+              satisfaction: data.satisfactionScore
+            });
+
+            setLoading(false);
+
+          } catch (error) {
+            console.warn('⚠️ Usando datos de ejemplo (backend no disponible)');
+            // Datos de ejemplo si falla la conexión
+            setTimeout(() => {
+              setMetrics({
+                users: 1247,
+                online: 42,
+                crisis: 3,
+                revenue: 24500,
+                responseTime: 120,
+                satisfaction: 87
+              });
+              setLoading(false);
+            }, 1000);
+          }
+        };
+
+        fetchDashboardData();
+
+  // Ciclo de emociones para demo (mantener)
+  const emotions = ["calm", "sad", "anxious", "stable", "neutral"];
+        let index = 0;
+        const interval = setInterval(() => {
+          setEmotion(emotions[index]);
+          index = (index + 1) % emotions.length;
+        }, 3000);
+
+        return() => clearInterval(interval);
+      }, []); <div className="app">
+        <Sidebar />
+        <Header />
+
+        <main className="app-main">
+          <section className="nucleus-section">
+            <div className="section-header">
+              <h2>
+                <span className="section-icon">🧠</span>
+                NÚCLEO CENTRAL - ESTADO EMOCIONAL
+              </h2>
+              <p className="section-subtitle">
+                Sistema de biofeedback en tiempo real
+              </p>
+            </div>
+
+            <div className="nucleus-display">
+              <Nucleus emotion={emotion} size={300} breathing={true} />
+
+              <div className="status-info">
+                <div className="info-item">
+                  <span className="info-label">Estado actual:</span>
+                  <span className={`info-value state-${emotion}`}>
+                    {emotion === "calm" && "CALMA"}
+                    {emotion === "sad" && "TRISTEZA"}
+                    {emotion === "anxious" && "ANSIEDAD"}
+                    {emotion === "stable" && "ESTABLE"}
+                    {emotion === "neutral" && "NEUTRAL"}
+                  </span>
+                </div>
+                <div className="info-item">
+                  <span className="info-label">Usuario activo:</span>
+                  <span className="info-value">#U-{metrics.online.toString().padStart(4, "0")}</span>
+                </div>
+                <div className="info-item">
+                  <span className="info-label">Respiración:</span>
+                  <span className="info-value online">SINCRONIZADA</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="dashboard-section">
+            <div className="metrics-grid">
+              <div className="metric-card">
+                <div className="metric-icon">👥</div>
+                <h3 className="metric-title">Usuarios Totales</h3>
+                <div className="metric-value">{metrics.users.toLocaleString()}</div>
+                <div className="metric-trend up">+12%</div>
+              </div>
+
+              <div className="metric-card">
+                <div className="metric-icon">💚</div>
+                <h3 className="metric-title">Bienestar Promedio</h3>
+                <div className="metric-value">{metrics.satisfaction}/100</div>
+                <div className="metric-trend up">+5%</div>
+              </div>
+
+              <div className="metric-card">
+                <div className="metric-icon">💰</div>
+                <h3 className="metric-title">Ingresos</h3>
+                <div className="metric-value">${metrics.revenue.toLocaleString()}</div>
+                <div className="metric-trend up">+18%</div>
+              </div>
+
+              <div className="metric-card">
+                <div className="metric-icon">⚡</div>
+                <h3 className="metric-title">Tiempo Respuesta</h3>
+                <div className="metric-value">{metrics.responseTime}ms</div>
+                <div className="metric-trend down">-3%</div>
+              </div>
+            </div>
+
+            <div className="system-info">
+              <h3>📊 SISTEMA OPERATIVO</h3>
+              <div className="info-grid">
+                <div className="info-card">
+                  <span className="info-label">Backend API</span>
+                  <span className="info-value online">OPERATIVO</span>
+                </div>
+                <div className="info-card">
+                  <span className="info-label">Base de Datos</span>
+                  <span className="info-value online">92% CAP</span>
+                </div>
+                <div className="info-card">
+                  <span className="info-label">IA Neural</span>
+                  <span className="info-value online">OPTIMO</span>
+                </div>
+                <div className="info-card">
+                  <span className="info-label">Seguridad</span>
+                  <span className="info-value online">ACTIVA</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="quick-actions">
+              <h3>⚡ ACCIONES RÁPIDAS</h3>
+              <div className="actions-grid">
+                <button
+                  className="action-btn primary"
+                  onClick={() => handleQuickAction("backup")}
+                >
+                  💾 Backup Total
+                </button>
+                <button
+                  className="action-btn warning"
+                  onClick={() => handleQuickAction("scan")}
+                >
+                  🔍 Escanear Crisis
+                </button>
+                <button
+                  className="action-btn danger"
+                  onClick={() => handleQuickAction("alert")}
+                >
+                  🚨 Alerta Global
+                </button>
+                <button
+                  className="action-btn success"
+                  onClick={() => handleQuickAction("update")}
+                >
+                  🔄 Actualizar IA
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+  );
+  }
+
+export default App;

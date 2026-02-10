@@ -1,0 +1,38 @@
+﻿.nucleus-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.nucleus-canvas {
+  border-radius: 50%;
+  box-shadow: 
+    0 0 60px rgba(14, 165, 233, 0.3),
+    inset 0 0 30px rgba(255, 255, 255, 0.1);
+  transition: box-shadow 0.5s ease;
+}
+
+.nucleus-canvas:hover {
+  box-shadow: 
+    0 0 80px rgba(14, 165, 233, 0.5),
+    inset 0 0 40px rgba(255, 255, 255, 0.2);
+}
+
+.emotion-label {
+  margin-top: 20px;
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  color: #94a3b8;
+  background: rgba(15, 23, 42, 0.8);
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}

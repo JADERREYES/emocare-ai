@@ -1,0 +1,254 @@
+﻿import React, { useState, useEffect, useRef } from 'react';
+
+const Nucleus = ({ state = 'stable', size = 200, interactive = true }) => {
+  const canvasRef = useRef(null);
+  const [particles, setParticles] = useState([]);
+  const [pulse, setPulse] = useState(0);
+  const [rotation, setRotation] = useState(0);
+
+  // Configuración de estados
+  const stateConfig = {
+    stable: {
+      color: '#0ea5e9',
+      pulseSpeed: 2000,
+      particleCount: 8,
+      glowIntensity: 40,
+      message: 'Todo funciona correctamente. No se detectan riesgos.'
+    },
+    alert: {
+      color: '#f59e0b',
+      pulseSpeed: 1000,
+      particleCount: 12,
+      glowIntensity: 60,
+      message: 'He detectado patrones que requieren atención.'
+    },
+    critical: {
+      color: '#ef4444',
+      pulseSpeed: 500,
+      particleCount: 16,
+      glowIntensity: 80,
+      message: 'Atención. Existen situaciones críticas que requieren acción.'
+    },
+    learning: {
+      color: '#8b5cf6',
+      pulseSpeed: 1500,
+      particleCount: 10,
+      glowIntensity: 50,
+      message: 'Estoy aprendiendo de los nuevos datos.'
+    }
+  };
+
+  const config = stateConfig[state] || stateConfig.stable;
+
+  // Inicializar partículas
+  useEffect(() => {
+    const newParticles = Array.from({ length: config.particleCount }, (_, i) => ({
+      id: i,
+      angle: (i * 2 * Math.PI) / config.particleCount,
+      distance: size * 0.6 + Math.random() * 20,
+      speed: 0.005 + Math.random() * 0.01,
+      size: 3 + Math.random() * 4,
+      opacity: 0.3 + Math.random() * 0.4
+    }));
+    setParticles(newParticles);
+  }, [state, size, config.particleCount]);
+
+  // Animación
+  useEffect(() => {
+    let animationId;
+    let pulseDirection = 1;
+    let lastTime = 0;
+
+    const animate = (timestamp) => {
+      if (!lastTime) lastTime = timestamp;
+      const deltaTime = timestamp - lastTime;
+      lastTime = timestamp;
+
+      // Animación de pulso
+      setPulse(prev => {
+        const increment = (deltaTime / config.pulseSpeed) * pulseDirection;
+        let newPulse = prev + increment;
+        
+        if (newPulse >= 1) {
+          newPulse = 1;
+          pulseDirection = -1;
+        } else if (newPulse <= 0) {
+          newPulse = 0;
+          pulseDirection = 1;
+        }
+        
+        return newPulse;
+      });
+
+      // Rotación
+      setRotation(prev => (prev + deltaTime * 0.01) % 360);
+
+      // Actualizar partículas
+      setParticles(prev => prev.map(p => ({
+        ...p,
+        angle: p.angle + p.speed,
+        distance: size * 0.6 + Math.sin(timestamp * 0.001 + p.id) * 15
+      })));
+
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animationId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationId);
+  }, [config.pulseSpeed, size]);
+
+  // Dibujar en canvas para efectos avanzados
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const centerX = size / 2;
+    const centerY = size / 2;
+
+    // Limpiar canvas
+    ctx.clearRect(0, 0, size, size);
+
+    // Dibujar glow
+    const gradient = ctx.createRadialGradient(
+      centerX, centerY, size * 0.3,
+      centerX, centerY, size * 0.8
+    );
+    
+    gradient.addColorStop(0, config.color + '80');
+    gradient.addColorStop(0.5, config.color + '40');
+    gradient.addColorStop(1, config.color + '00');
+
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, size * 0.4 + pulse * 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dibujar núcleo central
+    const coreGradient = ctx.createRadialGradient(
+      centerX, centerY, 0,
+      centerX, centerY, size * 0.15
+    );
+    
+    coreGradient.addColorStop(0, '#ffffff');
+    coreGradient.addColorStop(1, config.color + '80');
+
+    ctx.fillStyle = coreGradient;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, size * 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+  }, [size, config.color, pulse]);
+
+  // Dibujar partículas en canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const centerX = size / 2;
+    const centerY = size / 2;
+
+    // Limpiar área de partículas
+    ctx.clearRect(0, 0, size, size);
+
+    particles.forEach(particle => {
+      const x = centerX + Math.cos(particle.angle) * particle.distance;
+      const y = centerY + Math.sin(particle.angle) * particle.distance;
+
+      // Trazo de partícula
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = config.color + '20';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Partícula
+      ctx.beginPath();
+      ctx.arc(x, y, particle.size, 0, Math.PI * 2);
+      ctx.fillStyle = config.color + Math.floor(particle.opacity * 255).toString(16).padStart(2, '0');
+      ctx.fill();
+    });
+  }, [particles, size, config.color]);
+
+  return (
+    <div style={{
+      position: 'relative',
+      width: \\px\,
+      height: \\px\,
+      margin: '0 auto'
+    }}>
+      {/* Canvas para efectos */}
+      <canvas
+        ref={canvasRef}
+        width={size}
+        height={size}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0
+        }}
+      />
+
+      {/* Anillos exteriores */}
+      <div style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: \	ranslate(-50%, -50%) rotate(\deg)\,
+        width: \\px\,
+        height: \\px\,
+        border: \2px solid \40\,
+        borderRadius: '50%',
+        borderTopColor: \\80\,
+        borderRightColor: \\60\
+      }} />
+
+      <div style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: \	ranslate(-50%, -50%) rotate(-\deg)\,
+        width: \\px\,
+        height: \\px\,
+        border: \1px dashed \30\,
+        borderRadius: '50%'
+      }} />
+
+      {/* Información de estado */}
+      <div style={{
+        position: 'absolute',
+        bottom: '-80px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        textAlign: 'center',
+        width: '100%'
+      }}>
+        <div style={{
+          color: config.color,
+          fontSize: '1.2rem',
+          fontWeight: 'bold',
+          textTransform: 'uppercase',
+          marginBottom: '0.5rem'
+        }}>
+          {state === 'stable' && '🟢 ESTABLE'}
+          {state === 'alert' && '🟡 ALERTA'}
+          {state === 'critical' && '🔴 CRÍTICO'}
+          {state === 'learning' && '🟣 APRENDIZAJE'}
+        </div>
+        <div style={{
+          color: '#cbd5e1',
+          fontSize: '0.9rem',
+          maxWidth: '300px',
+          margin: '0 auto',
+          lineHeight: '1.4'
+        }}>
+          {config.message}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Nucleus;

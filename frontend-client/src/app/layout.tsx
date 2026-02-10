@@ -1,47 +1,38 @@
-// frontend-client/src/app/layout.tsx
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import './globals.css';
-import { AuthProvider } from '@/components/providers/AuthProvider';
-import { WebSocketProvider } from '@/components/providers/WebSocketProvider';
-import { WellnessProvider } from '@/components/providers/WellnessProvider';
-import Navbar from '@/components/layout/Navbar';
-import BottomNav from '@/components/layout/BottomNav';
-import ChatWidget from '@/components/chat/ChatWidget';
+﻿// src/app/layout.tsx
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'EmoCare - Tu Bienestar Emocional',
-  description: 'Asistente de salud emocional con IA',
+  title: "EmoCare AI - Tu Compañero de Bienestar Emocional",
+  description: "Te acompaña donde quieras, cuando quieras",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="es" className="light">
-      <body className={`${inter.className} bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen`}>
-        <AuthProvider>
-          <WellnessProvider>
-            <WebSocketProvider>
-              <div className="min-h-screen flex flex-col">
-                <Navbar />
-
-                <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
-                  {children}
-                </main>
-
-                <BottomNav />
-
-                {/* Widget de Chat Flotante */}
-                <ChatWidget />
-              </div>
-            </WebSocketProvider>
-          </WellnessProvider>
-        </AuthProvider>
+    <html lang="es">
+      <body className={`${inter.className} bg-gradient-to-br from-gray-900 to-black text-white min-h-screen`}>
+        <div className="container mx-auto p-8">
+          <header className="mb-8">
+            <h1 className="text-4xl font-bold mb-2">
+              <span className="text-blue-400">Emo</span>
+              <span className="text-pink-400">Care</span>
+              <span className="text-white"> AI</span>
+            </h1>
+            <p className="text-gray-400">Tu compañero de bienestar emocional</p>
+            <p className="text-sm text-gray-500 mt-1">"Te acompaña donde quieras, cuando quieras"</p>
+          </header>
+          <main>{children}</main>
+          <footer className="mt-12 text-center text-gray-500 text-sm">
+            <p>© 2024 EmoCare AI. Proyecto de bienestar emocional con IA.</p>
+          </footer>
+        </div>
       </body>
     </html>
   );

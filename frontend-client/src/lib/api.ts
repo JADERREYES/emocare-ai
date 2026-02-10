@@ -1,23 +1,48 @@
-import axios from 'axios';
+﻿// src/lib/api.ts - Conexión con backend
+const API_BASE_URL = "http://localhost:3001";
 
-// Debe coincidir con el puerto del backend
-const API_URL = 'http://localhost:4000';
-
-const api = axios.create({
-    baseURL: API_URL,
-    headers: {
-        'Content-Type': 'application/json',
-    },
-});
-
-api.interceptors.request.use((config) => {
-    if (typeof window !== 'undefined') {
-        const token = localStorage.getItem('token');
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
+export const api = {
+  async chat(message: string, userId: string) {
+    const response = await fetch(`${API_BASE_URL}/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message, userId }),
+    });
+    
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || `Error ${response.status}`);
     }
-    return config;
-});
-
-export default api;
+    
+    return response.json();
+  },
+  
+  async login(email: string, name?: string, gender?: string) {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, name, gender }),
+    });
+    
+    return response.json();
+  },
+  
+  async getHistory(userId: string) {
+    const response = await fetch(`${API_BASE_URL}/chat/history/${userId}`);
+    return response.json();
+  },
+  
+  async getStats() {
+    const response = await fetch(`${API_BASE_URL}/admin/stats`);
+    return response.json();
+  },
+  
+  async healthCheck() {
+    const response = await fetch(`${API_BASE_URL}/health`);
+    return response.json();
+  }
+};

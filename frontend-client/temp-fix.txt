@@ -1,0 +1,8 @@
+﻿// Al inicio del componente ChatInterface, después de los imports
+const formatTime = (date: Date) => {
+  if (typeof window === "undefined") return "--:--";
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};

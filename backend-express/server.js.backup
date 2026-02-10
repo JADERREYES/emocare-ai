@@ -1,0 +1,265 @@
+﻿require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const mongoose = require('mongoose');
+const helmet = require('helmet');
+const morgan = require('morgan');
+
+const app = express();
+
+// Middleware
+app.use(helmet());
+app.use(cors({
+  origin: ['http://localhost:3003', 'http://localhost:5173', 'http://localhost:3000'],
+  credentials: true
+}));
+app.use(express.json());
+app.use(morgan('dev'));
+
+// Conexión a MongoDB
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/emocare-ai')
+  .then(() => console.log('✅ Conectado a MongoDB'))
+  .catch(err => console.error('❌ Error MongoDB:', err));
+
+// Esquema de Usuario
+const userSchema = new mongoose.Schema({
+  name: String,
+  email: String,
+  gender: String,
+  subscriptionStatus: { type: String, default: 'free' },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const User = mongoose.model('User', userSchema);
+
+// Esquema de Chat
+const chatSchema = new mongoose.Schema({
+  userId: String,
+  userMessage: String,
+  aiResponse: String,
+  detectedEmotion: String,
+  timestamp: { type: Date, default: Date.now }
+});
+
+const Chat = mongoose.model('Chat', chatSchema);
+
+// Ruta de salud
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    service: 'EmoCare AI Backend',
+    version: '2.0.0',
+    mongo: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
+  });
+});
+
+// Ruta principal
+app.get('/', (req, res) => {
+  res.json({
+    message: '🎭 EmoCare AI Backend',
+    endpoints: {
+      health: '/health',
+      chat: '/api/chat',
+      auth: '/api/auth/login',
+      exercises: '/api/exercises'
+    }
+  });
+});
+
+// Ruta de prueba
+app.get('/test', (req, res) => {
+  res.json({ message: '✅ Backend funcionando correctamente' });
+});
+
+// Login simple (solo para desarrollo)
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, name, gender } = req.body;
+    
+    if (!email) {
+      return res.status(400).json({ error: 'Email es requerido' });
+    }
+    
+    // Buscar o crear usuario
+    let user = await User.findOne({ email });
+    
+    if (!user) {
+      user = new User({
+        name: name || 'Usuario',
+        email,
+        gender: gender || 'other'
+      });
+      await user.save();
+    }
+    
+    // Simular token JWT
+    const mockToken = 'mock_jwt_token_' + Date.now();
+    
+    res.json({
+      success: true,
+      token: mockToken,
+      user: {
+        id: user._id || 'user_' + Date.now(),
+        name: user.name,
+        email: user.email,
+        gender: user.gender,
+        subscriptionStatus: user.subscriptionStatus
+      }
+    });
+    
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      error: 'Error en login',
+      details: error.message 
+    });
+  }
+});
+
+// Chat sin OpenAI (respuestas simuladas)
+app.post('/api/chat', async (req, res) => {
+  try {
+    const { message, userId } = req.body;
+    
+    if (!message || !userId) {
+      return res.status(400).json({ 
+        success: false, 
+        error: 'Message y userId son requeridos' 
+      });
+    }
+    
+    // Respuestas simuladas para desarrollo
+    const responses = [
+      "Hola, soy EmoCare AI. Entiendo que te sientes así. ¿Te gustaría hablar más sobre eso?",
+      "Veo que estás pasando por un momento difícil. Estoy aquí para escucharte.",
+      "Gracias por compartir tus sentimientos. Es importante reconocer cómo te sientes.",
+      "Podrías intentar practicar respiración profunda para calmarte en este momento.",
+      "Recuerda que es normal sentirse así a veces. ¿Hay algo específico que quieras trabajar hoy?"
+    ];
+    
+    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+    const emotions = ['feliz', 'triste', 'ansioso', 'neutral', 'estresado'];
+    const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
+    
+    // Guardar en base de datos
+    const chat = new Chat({
+      userId,
+      userMessage: message,
+      aiResponse: randomResponse,
+      detectedEmotion: randomEmotion
+    });
+    
+    await chat.save();
+    
+    res.json({
+      success: true,
+      response: randomResponse,
+      emotion: randomEmotion,
+      timestamp: new Date().toISOString(),
+      note: "⚠️ Modo desarrollo: Respuesta simulada (OpenAI desactivado)"
+    });
+    
+  } catch (error) {
+    console.error('Error en chat:', error);
+    res.status(500).json({ 
+      success: false, 
+      error: 'Error procesando mensaje' 
+    });
+  }
+});
+
+// Ejercicios de ejemplo
+app.get('/api/exercises', async (req, res) => {
+  try {
+    const exercises = [
+      {
+        _id: '1',
+        title: 'Respiración 4-7-8',
+        description: 'Técnica para reducir ansiedad',
+        type: 'respiración',
+        duration: 5,
+        difficulty: 'principiante',
+        genderSpecific: 'all'
+      },
+      {
+        _id: '2',
+        title: 'Meditación Mindfulness',
+        description: 'Conectar con el presente',
+        type: 'meditación',
+        duration: 10,
+        difficulty: 'principiante',
+        genderSpecific: 'all'
+      },
+      {
+        _id: '3',
+        title: 'Escaneo Corporal',
+        description: 'Reconectar con sensaciones',
+        type: 'relajación',
+        duration: 8,
+        difficulty: 'principiante',
+        genderSpecific: 'all'
+      }
+    ];
+    
+    res.json({
+      success: true,
+      exercises,
+      count: exercises.length
+    });
+    
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      error: 'Error obteniendo ejercicios' 
+    });
+  }
+});
+
+// Historial de chat
+app.get('/api/chat/history', async (req, res) => {
+  try {
+    const { userId, limit = 10 } = req.query;
+    
+    if (!userId) {
+      return res.status(400).json({ 
+        success: false, 
+        error: 'userId es requerido' 
+      });
+    }
+    
+    const chats = await Chat.find({ userId })
+      .sort({ timestamp: -1 })
+      .limit(parseInt(limit))
+      .select('userMessage aiResponse detectedEmotion timestamp');
+    
+    res.json({
+      success: true,
+      messages: chats.reverse(),
+      count: chats.length
+    });
+    
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      error: 'Error obteniendo historial' 
+    });
+  }
+});
+
+// Manejo de errores 404
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: 'Ruta no encontrada'
+  });
+});
+
+// Puerto
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => {
+  console.log(`🚀 Backend EmoCare AI corriendo en http://localhost:${PORT}`);
+  console.log(`📊 Health check: http://localhost:${PORT}/health`);
+  console.log(`🔗 Ruta de prueba: http://localhost:${PORT}/test`);
+  console.log(`⚠️  Modo desarrollo: OpenAI desactivado`);
+});
